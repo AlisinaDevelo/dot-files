@@ -77,10 +77,12 @@ command -v direnv >/dev/null 2>&1 && eval "$(direnv hook zsh)"
 command -v fzf >/dev/null 2>&1 && _source_if_readable <(fzf --zsh 2>/dev/null)
 
 if command -v eza >/dev/null 2>&1; then
-  alias ls="eza --icons"
-  alias ll="eza -lah --icons --git"
-  alias la="eza -a --icons"
-  alias lt="eza --tree --icons --level=2"
+  # With no path, eza reads names from stdin when it is not a terminal, so it
+  # hangs in scripts and agent shells. Only use it when printing to a terminal.
+  function ls { if [[ -t 0 && -t 1 ]]; then eza --icons=auto "$@"; else command ls "$@"; fi }
+  function ll { if [[ -t 0 && -t 1 ]]; then eza -lah --icons=auto --git "$@"; else command ls -lAh "$@"; fi }
+  function la { if [[ -t 0 && -t 1 ]]; then eza -a --icons=auto "$@"; else command ls -A "$@"; fi }
+  function lt { eza --tree --icons=auto --level=2 "${@:-.}"; }
 fi
 command -v bat >/dev/null 2>&1 && alias cat="bat"
 
